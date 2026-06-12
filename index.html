@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daftar Tugas Karyawan</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    }
+    body {
+        background: linear-gradient(135deg, #eef2f7 0%, #e3eaf2 100%);
+        margin: 0;
+        padding: 12px;
+        color: #2d3142;
+    }
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h1 {
+        text-align: center;
+        font-size: clamp(18px, 4vw, 24px);
+        font-weight: 700;
+        margin: 0 0 20px 0;
+        background: linear-gradient(90deg, #4f6df5, #6dd5ed);
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    /* ===== FORM INPUT ===== */
+    .form-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .form-group input,
+    .form-group select {
+        padding: 11px 12px;
+        border: 1.5px solid #e0e4ea;
+        border-radius: 10px;
+        font-size: 14px;
+        width: 100%;
+        min-width: 0;
+        background: #f8f9fb;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #4f6df5;
+        background: white;
+    }
+    .form-group button {
+        grid-column: 1 / -1;
+        padding: 13px;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        background: linear-gradient(90deg, #4CAF50, #43a047);
+        transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .form-group button:hover {
+        box-shadow: 0 4px 12px rgba(76,175,80,0.35);
+        transform: translateY(-1px);
+    }
+
+    /* ===== FILTER / SEARCH ===== */
+    .filter-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .filter-bar input,
+    .filter-bar select,
+    .filter-bar button {
+        padding: 9px 10px;
+        border: 1.5px solid #e0e4ea;
+        border-radius: 10px;
+        font-size: 13px;
+        width: 100%;
+        background: #f8f9fb;
+    }
+    .filter-bar input[type="text"] {
+        grid-column: 1 / -1;
+    }
+    .filter-bar button {
+        background: #eef0f5;
+        cursor: pointer;
+        border: 1.5px solid #e0e4ea;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+    .filter-bar button:hover { background: #e0e4ea; }
+
+    /* ===== TABLE (desktop) ===== */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 10px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    th, td {
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid #eef0f5;
+    }
+    th {
+        background: linear-gradient(90deg, #4f6df5, #6dd5ed);
+        color: white;
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    tbody tr {
+        background: white;
+        transition: background 0.15s;
+    }
+    tbody tr:nth-child(even) {
+        background-color: #f8f9fb;
+    }
+    tbody tr:hover {
+        background-color: #eef2ff;
+    }
+
+    /* ===== CARD LIST (mobile) ===== */
+    .card-list {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .card {
+        border: 1px solid #eef0f5;
+        border-radius: 14px;
+        padding: 14px;
+        background: #fbfcfe;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        transition: box-shadow 0.2s;
+    }
+    .card:hover {
+        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .card-header .nama {
+        font-weight: 600;
+        font-size: 15px;
+        color: #2d3142;
+    }
+    .card-tugas {
+        font-size: 14px;
+        margin-bottom: 10px;
+        color: #555;
+        line-height: 1.4;
+    }
+    .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: #777;
+    }
+    .card-actions {
+        display: flex;
+        gap: 6px;
+    }
+    .card-actions button {
+        flex: 1;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+        white-space: nowrap;
+        letter-spacing: 0.3px;
+    }
+    .prioritas-tinggi { background: linear-gradient(90deg, #ff5e62, #ff2d55); }
+    .prioritas-sedang { background: linear-gradient(90deg, #ffb74d, #ff9800); }
+    .prioritas-rendah { background: linear-gradient(90deg, #66bb6a, #43a047); }
+
+    .status-select {
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1.5px solid #e0e4ea;
+        font-size: 12px;
+        background: #f8f9fb;
+        font-family: inherit;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .btn-hapus, .btn-edit {
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        transition: opacity 0.15s;
+    }
+    .btn-edit { background: linear-gradient(90deg, #ffb74d, #ff9800); }
+    .btn-edit:hover { opacity: 0.85; }
+    .btn-hapus { background: linear-gradient(90deg, #ff5e62, #ff2d55); }
+    .btn-hapus:hover { opacity: 0.85; }
+
+    .empty-msg {
+        text-align: center;
+        padding: 24px;
+        color: #aaa;
+        font-size: 14px;
+    }
+
+    /* ===== KELOLA KARYAWAN ===== */
+    .karyawan-section {
+        margin-bottom: 18px;
+        padding: 14px;
+        background: linear-gradient(135deg, #eef2ff 0%, #f4f9ff 100%);
+        border: 1px solid #dde6fb;
+        border-radius: 12px;
+    }
+    .karyawan-section h2 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 10px 0;
+        color: #4f6df5;
+    }
+    .karyawan-form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+    .karyawan-form input {
+        flex: 1;
+        min-width: 140px;
+        padding: 10px 12px;
+        border: 1.5px solid #dde6fb;
+        border-radius: 10px;
+        font-size: 14px;
+        background: white;
+    }
+    .karyawan-form input:focus {
+        outline: none;
+        border-color: #4f6df5;
+    }
+    .karyawan-form button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #4f6df5, #6dd5ed);
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: transform 0.1s;
+    }
+    .karyawan-form button:hover { transform: translateY(-1px); }
+
+    .karyawan-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .karyawan-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: white;
+        border: 1px solid #dde6fb;
+        border-radius: 20px;
+        padding: 6px 6px 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #2d3142;
+    }
+    .karyawan-chip button {
+        border: none;
+        background: #ff5e62;
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+    }
+    .karyawan-chip button:hover { background: #ff2d55; }
+
+    /* ===== RESPONSIVE SWITCH ===== */
+    /* Di layar kecil (HP): tabel disembunyikan, kartu ditampilkan */
+    @media (max-width: 640px) {
+        body { padding: 8px; }
+        .container { padding: 10px; border-radius: 6px; }
+        table { display: none; }
+        .card-list { display: flex; }
+    }
+
+    /* Di layar besar (desktop/tablet): kartu disembunyikan, tabel ditampilkan */
+    @media (min-width: 641px) {
+        .card-list { display: none; }
+        table { display: table; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DAFTAR TUGAS KARYAWAN</h1>
+
+    <!-- ===== KELOLA KARYAWAN ===== -->
+    <div class="karyawan-section">
+        <h2>👤 Kelola Karyawan</h2>
+        <div class="karyawan-form">
+            <input type="text" id="inputKaryawanBaru" placeholder="Nama karyawan baru">
+            <button onclick="tambahKaryawan()">Tambah Karyawan</button>
+        </div>
+        <div class="karyawan-list" id="karyawanList">
+            <!-- Diisi otomatis lewat JavaScript -->
+        </div>
+    </div>
+
+    <!-- ===== FORM TAMBAH / EDIT TUGAS ===== -->
+    <div class="form-group">
+        <select id="inputNama">
+            <option value="">-- Pilih Karyawan --</option>
+        </select>
+        <input type="text" id="inputTugas" placeholder="Tugas yang harus dikerjakan">
+        <input type="date" id="inputTanggal">
+        <select id="inputPrioritas">
+            <option value="Tinggi">Prioritas: Tinggi</option>
+            <option value="Sedang" selected>Prioritas: Sedang</option>
+            <option value="Rendah">Prioritas: Rendah</option>
+        </select>
+        <select id="inputStatus">
+            <option value="Belum">Status: Belum</option>
+            <option value="Proses">Status: Proses</option>
+            <option value="Selesai">Status: Selesai</option>
+        </select>
+        <button onclick="simpanData()" id="btnSimpan">Tambah Tugas</button>
+    </div>
+
+    <!-- ===== FILTER & SEARCH ===== -->
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Cari nama atau tugas..." oninput="renderTabel()">
+        <select id="filterStatus" onchange="renderTabel()">
+            <option value="">Semua Status</option>
+            <option value="Belum">Belum</option>
+            <option value="Proses">Proses</option>
+            <option value="Selesai">Selesai</option>
+        </select>
+        <select id="filterPrioritas" onchange="renderTabel()">
+            <option value="">Semua Prioritas</option>
+            <option value="Tinggi">Tinggi</option>
+            <option value="Sedang">Sedang</option>
+            <option value="Rendah">Rendah</option>
+        </select>
+        <input type="date" id="filterTanggal" onchange="renderTabel()">
+        <button onclick="resetFilter()">Reset Filter</button>
+    </div>
+
+    <!-- ===== TABEL (tampil di desktop) ===== -->
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;">No</th>
+                <th>Nama</th>
+                <th>Tugas</th>
+                <th style="width: 110px;">Tanggal</th>
+                <th style="width: 100px;">Prioritas</th>
+                <th style="width: 110px;">Status</th>
+                <th style="width: 110px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tabelTugas">
+            <!-- Diisi otomatis lewat JavaScript -->
+        </tbody>
+    </table>
+
+    <!-- ===== CARD LIST (tampil di HP) ===== -->
+    <div class="card-list" id="cardList">
+        <!-- Diisi otomatis lewat JavaScript -->
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "data_tugas_karyawan";
+    const KARYAWAN_KEY = "data_karyawan_list";
+    let editIndex = null;
+
+    // ====== DATA KARYAWAN ======
+    const karyawanAwal = ["Andi Saputra", "Budi Santoso", "Citra Dewi"];
+
+    function loadKaryawan() {
+        const saved = localStorage.getItem(KARYAWAN_KEY);
+        if (saved) return JSON.parse(saved);
+        return karyawanAwal;
+    }
+
+    function saveKaryawan() {
+        localStorage.setItem(KARYAWAN_KEY, JSON.stringify(daftarKaryawan));
+    }
+
+    let daftarKaryawan = loadKaryawan();
+
+    function renderKaryawan() {
+        // Render daftar chip karyawan
+        const list = document.getElementById("karyawanList");
+        list.innerHTML = "";
+
+        if (daftarKaryawan.length === 0) {
+            list.innerHTML = `<span style="font-size:13px; color:#888;">Belum ada karyawan.</span>`;
+        }
+
+        daftarKaryawan.forEach((nama, idx) => {
+            const chip = document.createElement("div");
+            chip.className = "karyawan-chip";
+            chip.innerHTML = `${nama} <button onclick="hapusKaryawan(${idx})" title="Hapus karyawan">×</button>`;
+            list.appendChild(chip);
+        });
+
+        // Render dropdown pilihan karyawan di form tugas
+        const select = document.getElementById("inputNama");
+        const currentValue = select.value;
+        select.innerHTML = `<option value="">-- Pilih Karyawan --</option>`;
+        daftarKaryawan.forEach(nama => {
+            const opt = document.createElement("option");
+            opt.value = nama;
+            opt.textContent = nama;
+            select.appendChild(opt);
+        });
+        // pertahankan pilihan sebelumnya jika masih ada
+        if (daftarKaryawan.includes(currentValue)) {
+            select.value = currentValue;
+        }
+    }
+
+    function tambahKaryawan() {
+        const input = document.getElementById("inputKaryawanBaru");
+        const nama = input.value.trim();
+
+        if (!nama) {
+            alert("Nama karyawan tidak boleh kosong!");
+            return;
+        }
+        if (daftarKaryawan.some(k => k.toLowerCase() === nama.toLowerCase())) {
+            alert("Nama karyawan tersebut sudah ada!");
+            return;
+        }
+
+        daftarKaryawan.push(nama);
+        saveKaryawan();
+        renderKaryawan();
+        input.value = "";
+    }
+
+    function hapusKaryawan(index) {
+        const nama = daftarKaryawan[index];
+        if (!confirm(`Hapus karyawan "${nama}"? Tugas miliknya tidak akan ikut terhapus.`)) {
+            return;
+        }
+        daftarKaryawan.splice(index, 1);
+        saveKaryawan();
+        renderKaryawan();
+    }
+
+    // ====== DATA AWAL TUGAS (dipakai hanya jika localStorage masih kosong) ======
+    const dataAwal = [
+        { nama: "Andi Saputra", tugas: "Mengecek server dan backup data", tanggal: "2026-06-12", prioritas: "Tinggi", status: "Proses" },
+        { nama: "Budi Santoso", tugas: "Rapat koordinasi tim & review laporan", tanggal: "2026-06-12", prioritas: "Sedang", status: "Belum" },
+        { nama: "Citra Dewi", tugas: "Input data administrasi dan arsip surat", tanggal: "2026-06-12", prioritas: "Rendah", status: "Selesai" }
+    ];
+
+    function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            return JSON.parse(saved);
+        }
+        return dataAwal;
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataTugas));
+    }
+
+    let dataTugas = loadData();
+
+    function badgePrioritas(prioritas) {
+        const kelas = {
+            "Tinggi": "prioritas-tinggi",
+            "Sedang": "prioritas-sedang",
+            "Rendah": "prioritas-rendah"
+        }[prioritas] || "";
+        return `<span class="badge ${kelas}">${prioritas}</span>`;
+    }
+
+    function statusSelectHTML(status, index) {
+        return `
+            <select class="status-select" onchange="ubahStatus(${index}, this.value)">
+                <option value="Belum" ${status === "Belum" ? "selected" : ""}>Belum</option>
+                <option value="Proses" ${status === "Proses" ? "selected" : ""}>Proses</option>
+                <option value="Selesai" ${status === "Selesai" ? "selected" : ""}>Selesai</option>
+            </select>
+        `;
+    }
+
+    function formatTanggal(tgl) {
+        if (!tgl) return "-";
+        const [y, m, d] = tgl.split("-");
+        return `${d}/${m}/${y}`;
+    }
+
+    function cocokFilter(item) {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const filterStatus = document.getElementById("filterStatus").value;
+        const filterPrioritas = document.getElementById("filterPrioritas").value;
+        const filterTanggal = document.getElementById("filterTanggal").value;
+
+        const cocokKeyword = item.nama.toLowerCase().includes(keyword) ||
+                              item.tugas.toLowerCase().includes(keyword);
+        const cocokStatus = !filterStatus || item.status === filterStatus;
+        const cocokPrioritas = !filterPrioritas || item.prioritas === filterPrioritas;
+        const cocokTanggal = !filterTanggal || item.tanggal === filterTanggal;
+
+        return cocokKeyword && cocokStatus && cocokPrioritas && cocokTanggal;
+    }
+
+    function renderTabel() {
+        const tbody = document.getElementById("tabelTugas");
+        const cardList = document.getElementById("cardList");
+        tbody.innerHTML = "";
+        cardList.innerHTML = "";
+
+        let tampil = 0;
+
+        dataTugas.forEach((item, index) => {
+            if (!cocokFilter(item)) return;
+
+            tampil++;
+
+            // --- Baris tabel (desktop) ---
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${tampil}</td>
+                <td>${item.nama}</td>
+                <td>${item.tugas}</td>
+                <td>${formatTanggal(item.tanggal)}</td>
+                <td>${badgePrioritas(item.prioritas)}</td>
+                <td>${statusSelectHTML(item.status, index)}</td>
+                <td>
+                    <button class="btn-edit" onclick="editData(${index})">Edit</button>
+                    <button class="btn-hapus" onclick="hapusData(${index})">Hapus</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+
+            // --- Kartu (mobile) ---
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="nama">${item.nama}</span>
+                    ${badgePrioritas(item.prioritas)}
+                </div>
+                <div class="card-tugas">${item.tugas}</div>
+                <div class="card-meta">
+                    <span>📅 ${formatTanggal(item.tanggal)}</span>
+                    ${statusSelectHTML(item.status, index)}
+                </div>
+                <div class="card-actions">
+                    <button class="btn-edit" onclick="editData(${index})">Edit</button>
+                    <button class="btn-hapus" onclick="hapusData(${index})">Hapus</button>
+                </div>
+            `;
+            cardList.appendChild(card);
+        });
+
+        if (tampil === 0) {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td colspan="7" class="empty-msg">Tidak ada data yang cocok.</td>`;
+            tbody.appendChild(row);
+
+            const emptyCard = document.createElement("div");
+            emptyCard.className = "empty-msg";
+            emptyCard.textContent = "Tidak ada data yang cocok.";
+            cardList.appendChild(emptyCard);
+        }
+    }
+
+    function simpanData() {
+        const nama = document.getElementById("inputNama").value.trim();
+        const tugas = document.getElementById("inputTugas").value.trim();
+        const tanggal = document.getElementById("inputTanggal").value;
+        const prioritas = document.getElementById("inputPrioritas").value;
+        const status = document.getElementById("inputStatus").value;
+
+        if (!nama || !tugas) {
+            alert("Nama dan tugas harus diisi!");
+            return;
+        }
+
+        const item = { nama, tugas, tanggal, prioritas, status };
+
+        if (editIndex !== null) {
+            dataTugas[editIndex] = item;
+            editIndex = null;
+            document.getElementById("btnSimpan").textContent = "Tambah Tugas";
+        } else {
+            dataTugas.push(item);
+        }
+
+        saveData();
+        clearForm();
+        renderTabel();
+    }
+
+    function editData(index) {
+        const item = dataTugas[index];
+        document.getElementById("inputNama").value = item.nama;
+        document.getElementById("inputTugas").value = item.tugas;
+        document.getElementById("inputTanggal").value = item.tanggal;
+        document.getElementById("inputPrioritas").value = item.prioritas;
+        document.getElementById("inputStatus").value = item.status;
+
+        editIndex = index;
+        document.getElementById("btnSimpan").textContent = "Simpan Perubahan";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hapusData(index) {
+        if (confirm("Hapus data ini?")) {
+            dataTugas.splice(index, 1);
+            saveData();
+            renderTabel();
+        }
+    }
+
+    function ubahStatus(index, statusBaru) {
+        dataTugas[index].status = statusBaru;
+        saveData();
+        renderTabel();
+    }
+
+    function clearForm() {
+        document.getElementById("inputNama").value = "";
+        document.getElementById("inputTugas").value = "";
+        document.getElementById("inputTanggal").value = "";
+        document.getElementById("inputPrioritas").value = "Sedang";
+        document.getElementById("inputStatus").value = "Belum";
+    }
+
+    function resetFilter() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filterStatus").value = "";
+        document.getElementById("filterPrioritas").value = "";
+        document.getElementById("filterTanggal").value = "";
+        renderTabel();
+    }
+
+    renderKaryawan();
+    renderTabel();
+</script>
+
+</body>
+</html>
